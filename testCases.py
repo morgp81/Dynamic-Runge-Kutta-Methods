@@ -3,7 +3,7 @@ import matplotlib
 matplotlib.use("TkAgg")
 import matplotlib.pyplot as plt
 from lorenz import lorenz
-from rk_methods import euler, euler_dynamic, explicit_rk2_dynamic, implicit_rk2_dynamic
+from rk_methods import euler, euler, explicit_rk2, explicit_rk4, implicit_rk2
 from rossler import rossler
 from hyperchaotic_chen import hyperchaotic_chen
 
@@ -15,19 +15,21 @@ x = 1
 y = 2
 z = 3
 
-print(lorenz([x, y, z], sigma, rho, beta))
+print("lorenz: ", lorenz([x, y, z], sigma, rho, beta))
 
-print(euler(x, y, z, sigma, rho, beta, 0.01))
+print("euler (lorenz): ", euler([x, y, z], lorenz, 0.01, sigma, rho, beta))
 
-print(euler_dynamic([x, y, z], lorenz, 0.01, sigma, rho, beta))
+print("explicit_rk2 (lorenz): ",  explicit_rk2([x, y, z], lorenz, 0.01, sigma, rho, beta))
 
-print(explicit_rk2_dynamic([x, y, z], lorenz, 0.01, sigma, rho, beta))
+print("implicit_rk2 (lorenz): ", implicit_rk2([x, y, z], lorenz, 0.01, sigma, rho, beta))
 
-print(implicit_rk2_dynamic([x, y, z], lorenz, 0.01, sigma, rho, beta))
+print("explicit_rk4 (lorenz): ", explicit_rk4([x, y, z], lorenz, 0.01, sigma, rho, beta))
 
-print(implicit_rk2_dynamic([x, y, z], rossler, 0.01, 0.1, 0.1, 14, maxIter=50, tol=1e-8))
+print("implicit_rk2 (Rossler): ", implicit_rk2([x, y, z], rossler, 0.01, 0.1, 0.1, 14, maxIter=50, tol=1e-8))
 
-print(implicit_rk2_dynamic([1, 1, 1, 1], hyperchaotic_chen, 0.001, 35, 3, 12, 7, maxIter=50, tol=1e-8))
+print("explicit_rk4 (Rossler): ", explicit_rk4([x, y, z], rossler, 0.01, 0.2, 0.2, 5.7))
+
+print("implicit_rk2 (Hyperchaotic Chen): ", implicit_rk2([1, 1, 1, 1], hyperchaotic_chen, 0.001, 35, 3, 12, 7, maxIter=50, tol=1e-8))
 
 # ====================
 # lorenz system
@@ -43,7 +45,7 @@ lorenz_values = []
 
 for i in range(number_of_steps):
 
-    inputs = implicit_rk2_dynamic(
+    inputs = implicit_rk2(
         inputs,
         lorenz,
         h,
@@ -75,6 +77,8 @@ ax.set_zlabel("z axis")
 
 ax.legend()
 
+plt.savefig("lorenz_attractor_implicit_rk2.png")
+
 
 # ====================
 # rossler system
@@ -86,7 +90,7 @@ rossler_values = []
 
 for i in range(number_of_steps):
 
-    inputs = implicit_rk2_dynamic(
+    inputs = implicit_rk2(
         inputs,
         rossler,
         h,
@@ -118,6 +122,7 @@ ax.set_zlabel("z axis")
 
 ax.legend()
 
+plt.savefig("rossler_attractor_implicit_rk2.png")
 
 # ====================
 # hyperchaotic chen system
@@ -137,7 +142,7 @@ chen_values = []
 
 for i in range(steps):
 
-    inputs = implicit_rk2_dynamic(
+    inputs = implicit_rk2(
         inputs,
         hyperchaotic_chen,
         h,
@@ -167,5 +172,7 @@ plt.xlabel("time")
 plt.ylabel("value")
 
 plt.legend()
+
+plt.savefig("hyperchaotic_chen_implicit_rk2.png")
 
 plt.show()
