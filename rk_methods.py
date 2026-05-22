@@ -80,12 +80,16 @@ def implicit_rk2_dynamic(inputs, diffeq, h, *params, maxIter=10, tol=1e-6):
         for j in range(len(inputs)):
             midpoints[j] = (inputs[j] + initialVals[j]) / 2
         k2 = np.array(diffeq(midpoints, *params))
+        newVals = np.zeros(len(inputs))
         for j in range(len(inputs)):
-            initialVals[j] = inputs[j] + k2[j] * h
+            newVals[j] = inputs[j] + k2[j] * h
         #if the new point is close enough to the old point, we can stop iterating
         for j in range(len(inputs)):
-            if abs(initialVals[j] - inputs[j]) < tol:
+            if np.linalg.norm(newVals[j] - initialVals[j]) < tol:
+                initialVals = newVals
                 break
+            else:
+                initialVals = newVals
 
     return initialVals
 
